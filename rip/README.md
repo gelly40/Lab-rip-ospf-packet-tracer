@@ -1,12 +1,12 @@
-# Proyecto RIPv2
+# RIPv2 project
 
-Archivo de Packet Tracer de esta parte: `laboratorio_8-RIP.pkt`.
+Packet Tracer file for this part: `laboratorio_8-RIP.pkt`.
 
-Configuración común a los seis routers: RIP versión 2, `no auto-summary`, redes `10.0.0.0` y `172.16.0.0` (R4 solo `10.0.0.0`).
+Configuration common to all six routers: RIP version 2, `no auto-summary`, networks `10.0.0.0` and `172.16.0.0` (R4 only `10.0.0.0`).
 
-## Vecinos RIP observados con `show ip protocols`
+## RIP neighbors observed with `show ip protocols`
 
-| Router | Vecinos (gateway) |
+| Router | Neighbors (gateway) |
 |---|---|
 | R1 | 10.1.1.2, 10.1.1.6, 10.1.1.18 |
 | R2 | 10.1.1.1, 10.1.1.10, 10.1.1.22 |
@@ -15,6 +15,6 @@ Configuración común a los seis routers: RIP versión 2, `no auto-summary`, red
 | R5 | 10.1.1.17, 10.1.1.25, 10.1.1.34 |
 | R6 | 10.1.1.21, 10.1.1.29, 10.1.1.33 |
 
-Captura de R1:
+R1 screenshot:
 
 ![R1 RIP](../img/r1-show-ip-protocols-rip.png)
