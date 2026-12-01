@@ -1,43 +1,45 @@
-# Enrutamiento dinámico RIPv2 y OSPFv2 en Cisco Packet Tracer
+# Dynamic Routing with RIPv2 and OSPFv2 in Cisco Packet Tracer
 
-Laboratorio de **Redes de Computadoras I** (E.A.P. Ingeniería de Telecomunicaciones, UNMSM).
-Se implementa una red corporativa de 6 routers Cisco 1941 y 4 LAN, primero con **RIPv2** y luego con **OSPFv2 (área 0)**, y se verifica la conectividad en cada caso.
+Lab for **Computer Networks I** (Telecommunications Engineering, UNMSM).
+It implements a corporate network of 6 Cisco 1941 routers and 4 LANs, first with **RIPv2** and then with **OSPFv2 (area 0)**, and verifies connectivity in each case.
 
-![Topología](img/topologia.png)
+![Topology](img/topologia.png)
 
-## Contenido del repositorio
+## Repository contents
 
 ```
 .
 ├── README.md
 ├── docs/
-│   ├── 01-enunciado-laboratorio.pdf         # enunciado y procedimiento
-│   ├── 02-guion-laboratorio-packet-tracer.pdf   # desarrollo con capturas
-│   └── 03-guion-capturas-rip-ospf.pdf       # análisis de paquetes RIP/OSPF
-├── img/                                     # topología y capturas
-├── rip/                                     # proyecto Packet Tracer con RIPv2
-└── ospf/                                    # proyecto Packet Tracer con OSPFv2
+│   ├── 01-enunciado-laboratorio.pdf             # lab statement and procedure
+│   ├── 02-guion-laboratorio-packet-tracer.pdf   # walkthrough with screenshots
+│   └── 03-guion-capturas-rip-ospf.pdf           # RIP/OSPF packet analysis
+├── img/                                         # topology and screenshots
+├── rip/                                         # Packet Tracer project with RIPv2
+└── ospf/                                        # Packet Tracer project with OSPFv2
 ```
 
-## Herramientas
+> The documents in `docs/` are written in Spanish.
 
-- Cisco Packet Tracer (los archivos `.pkt` se abren con él).
-- Opcional: GNS3 y Wireshark para la captura de paquetes (ver `docs/03`).
+## Tools
 
-## Direccionamiento
+- Cisco Packet Tracer (needed to open the `.pkt` files).
+- Optional: GNS3 and Wireshark for packet capture (see `docs/03`).
 
-**LAN** (cada una con su router como gateway `.1`):
+## Addressing
 
-| LAN | Red | Router |
+**LANs** (each one uses its router as the gateway, address `.1`):
+
+| LAN | Network | Router |
 |---|---|---|
 | LAN 1 | 172.16.84.0/24 | R1 (PC1: 172.16.84.10) |
 | LAN 2 | 172.16.85.0/24 | R2 |
 | LAN 3 | 172.16.86.0/24 | R5 |
 | LAN 4 | 172.16.87.0/24 | R6 |
 
-**Enlaces WAN**: la red 10.1.1.0/24 se reparte con VLSM en subredes /30.
+**WAN links**: the 10.1.1.0/24 network is split with VLSM into /30 subnets.
 
-| Enlace | Red | Extremo A | Extremo B |
+| Link | Network | Side A | Side B |
 |---|---|---|---|
 | R1 – R2 | 10.1.1.0/30 | R1 `.1` | R2 `.2` |
 | R1 – R3 | 10.1.1.4/30 | R1 `.5` | R3 `.6` |
@@ -49,11 +51,11 @@ Se implementa una red corporativa de 6 routers Cisco 1941 y 4 LAN, primero con *
 | R4 – R6 | 10.1.1.28/30 | R4 `.29` | R6 `.30` |
 | R5 – R6 | 10.1.1.32/30 | R5 `.33` | R6 `.34` |
 
-## Configuración
+## Configuration
 
-### RIPv2 (carpeta `rip/`)
+### RIPv2 (`rip/` folder)
 
-Ejemplo en R1; en los demás routers solo cambian las redes que tengan conectadas (en R4 basta `10.0.0.0`).
+Example on R1. On the other routers only the connected networks change (R4 only needs `10.0.0.0`).
 
 ```
 router rip
@@ -63,9 +65,9 @@ router rip
  network 172.16.0.0
 ```
 
-### OSPFv2, área 0 (carpeta `ospf/`)
+### OSPFv2, area 0 (`ospf/` folder)
 
-Ejemplo en R1 (router ID `1.1.1.1`). Cada router usa su número como ID: R2 = `2.2.2.2`, y así hasta R6 = `6.6.6.6`.
+Example on R1 (router ID `1.1.1.1`). Each router uses its own number as ID: R2 = `2.2.2.2`, and so on up to R6 = `6.6.6.6`.
 
 ```
 router ospf 1
@@ -77,9 +79,9 @@ router ospf 1
  network 10.1.1.16 0.0.0.3 area 0
 ```
 
-## Verificación
+## Verification
 
-Comandos usados en cada router:
+Commands used on each router:
 
 ```
 show running-config
@@ -88,7 +90,7 @@ show ip protocols
 traceroute <ip>
 ```
 
-Solo OSPF:
+OSPF only:
 
 ```
 show ip ospf interface
@@ -96,35 +98,36 @@ show ip ospf neighbor
 show ip ospf database
 ```
 
-Desde las PC: `ping` y `tracert` hacia las otras LAN.
+From the PCs: `ping` and `tracert` to the other LANs.
 
-## Resultados
+## Results
 
-**Sin protocolo de enrutamiento.** Solo hay rutas conectadas (`C`) y locales (`L`). Cada PC llega a su gateway y cada router a sus vecinos directos, pero el ping entre LAN distintas falla porque los routers no conocen las demás redes.
+**No routing protocol.** Only connected (`C`) and local (`L`) routes exist. Each PC reaches its gateway and each router reaches its directly connected neighbors, but pings between different LANs fail because the routers do not know the other networks.
 
-**RIPv2.** Los seis routers corren RIP versión 2 con resumen automático desactivado, y cada uno aprende de sus tres vecinos directos (distancia administrativa 120).
+**RIPv2.** All six routers run RIP version 2 with automatic summarization disabled, and each one learns routes from its three directly connected neighbors (administrative distance 120).
 
-**OSPFv2.** Los seis routers forman un único dominio en el área 0 y ven los seis router ID (1.1.1.1 a 6.6.6.6). Aparecen rutas `O` en la tabla de rutas, y el ping entre PC1–PC2, PC2–PC3 y PC3–PC4 es exitoso. El primer paquete puede perderse mientras se completa la convergencia.
+**OSPFv2.** All six routers form a single domain in area 0 and see all six router IDs (1.1.1.1 to 6.6.6.6). `O` routes appear in the routing table, and pings between PC1–PC2, PC2–PC3 and PC3–PC4 succeed. The first packet may be lost while convergence completes.
 
-Costos OSPF observados (costo = 10⁸ / ancho de banda):
+Observed OSPF costs (cost = 10⁸ / bandwidth):
 
-| Tipo de interfaz | Ancho de banda | Costo |
+| Interface type | Bandwidth | Cost |
 |---|---|---|
-| GigabitEthernet | 100 Mbps (valor por defecto) | 1 |
+| GigabitEthernet | 100 Mbps (default value) | 1 |
 | Serial | 1.544 Mbps | 64 |
 
-Con estos costos, OSPF prefiere los caminos por Gigabit frente a los seriales cuando existen ambos.
+With these costs, OSPF prefers paths over Gigabit links to serial links when both exist.
 
-Vecinos de R1 en OSPF, todos en estado FULL:
+R1's OSPF neighbors, all in FULL state:
 
-| Vecino | Router ID | Dirección |
+| Neighbor | Router ID | Address |
 |---|---|---|
 | R2 | 2.2.2.2 | 10.1.1.2 |
 | R3 | 3.3.3.3 | 10.1.1.6 |
 | R5 | 5.5.5.5 | 10.1.1.18 |
 
-En la captura de paquetes entre R3 y R4, el Hello de OSPF viaja con intervalo de 10 s y dead interval de 40 s, y RIPv2 envía sus actualizaciones a la dirección multicast 224.0.0.9.
+In the packet capture between R3 and R4, the OSPF Hello is sent every 10 s with a dead interval of 40 s, and RIPv2 sends its updates to the multicast address 224.0.0.9.
 
-## Nota sobre los dos proyectos
+## Note on the two projects
 
-RIPv2 y OSPFv2 se implementan sobre la **misma topología** pero en **archivos separados**, para que cada uno muestre un solo protocolo. Si se activaran los dos en el mismo router, OSPF (distancia 110) tendría prioridad sobre RIP (120) en la tabla de rutas.
+RIPv2 and OSPFv2 are implemented on the **same topology** but in **separate files**, so that each one shows a single protocol. If both were enabled on the same router, OSPF (administrative distance 110) would take priority over RIP (120) in the routing table.
+
